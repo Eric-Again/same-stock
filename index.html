@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Same Stock - One stock. Three tokens. Three prices.</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #0B0E11;
+    color: #EAECEF;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    padding: 20px 16px 40px;
+    max-width: 560px;
+    margin: 0 auto;
+    line-height: 1.5;
+  }
+  header { margin-bottom: 18px; }
+  h1 { font-size: 30px; font-weight: 800; letter-spacing: -0.5px; }
+  h1 .accent { color: #0052FF; }
+  .tagline { color: #8A919E; font-size: 15px; margin-top: 4px; }
+  .sub { color: #B7BDC6; font-size: 14px; margin-top: 10px; }
+  .picker { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 14px; }
+  .chip {
+    background: #1A1E24;
+    border: 1px solid #2C313A;
+    color: #EAECEF;
+    border-radius: 999px;
+    padding: 8px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .chip.active { background: #0052FF; border-color: #0052FF; color: #fff; }
+  .spread {
+    background: #12161B;
+    border: 1px solid #2C313A;
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+  }
+  .spread .label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: #8A919E; }
+  .spread .value { font-size: 22px; font-weight: 800; margin-top: 2px; }
+  .spread .detail { font-size: 13px; color: #B7BDC6; margin-top: 2px; }
+  .cards { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+  .card {
+    background: #12161B;
+    border: 1px solid #2C313A;
+    border-radius: 12px;
+    padding: 14px 16px;
+    position: relative;
+  }
+  .card.cheapest { border-color: #16A34A; }
+  .card .top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .card .issuer { font-size: 13px; color: #8A919E; }
+  .card .symbol { font-size: 18px; font-weight: 800; }
+  .card .price { font-size: 24px; font-weight: 800; margin-top: 4px; }
+  .card .chg { font-size: 14px; font-weight: 700; margin-left: 8px; }
+  .chg.up { color: #16A34A; }
+  .chg.down { color: #F6465D; }
+  .card .stats { display: flex; gap: 18px; margin-top: 8px; font-size: 13px; color: #B7BDC6; }
+  .card .stats b { color: #EAECEF; font-weight: 600; }
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    border-radius: 999px;
+    padding: 3px 8px;
+    margin-top: 8px;
+  }
+  .badge.cheap { background: #16A34A; color: #fff; }
+  .badge.liquid { background: #0052FF; color: #fff; }
+  .verdict {
+    background: #12161B;
+    border: 1px solid #2C313A;
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 18px;
+    font-size: 15px;
+  }
+  .verdict p + p { margin-top: 6px; }
+  .verdict b { color: #fff; }
+  .explainer { margin-bottom: 18px; }
+  .explainer h2 { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+  .explainer p { font-size: 14px; color: #B7BDC6; }
+  .explainer p + p { margin-top: 8px; }
+  footer { font-size: 12px; color: #8A919E; border-top: 1px solid #2C313A; padding-top: 12px; }
+  .status { color: #8A919E; font-size: 13px; padding: 20px 0; text-align: center; }
+  .status button {
+    background: #0052FF; color: #fff; border: none; border-radius: 8px;
+    padding: 8px 16px; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 10px;
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Same <span class="accent">Stock</span></h1>
+  <p class="tagline">One stock. Three tokens. Three prices.</p>
+  <p class="sub">On Base, the same stock exists as several tokens from different issuers. Pick a stock and see every version side by side, live.</p>
+</header>
+
+<div class="picker" id="picker"></div>
+<div id="content"><p class="status">Loading live prices from CoinGecko...</p></div>
+
+<section class="explainer">
+  <h2>Why does one stock have three prices?</h2>
+  <p>A tokenized stock is a token that tracks the price of a real share. On Base, several companies issue their own version of the same stock: xStocks, bStocks, Ondo, Coinbase, and others. Each version is a separate token, with its own buyers, sellers, and liquidity.</p>
+  <p>Because each token trades on its own, the prices drift apart by a little. The gap is usually small, a fraction of a percent, but it is real. The cheapest token is not always the most liquid one, so check both before you decide which version to use.</p>
+</section>
+
+<footer>
+  Prices from CoinGecko. Informational only, not investment advice. No trading on this page.
+</footer>
+
+<script>
+const STOCKS = [
+  { ticker: "NVDA", name: "NVIDIA", tokens: [
+    { id: "nvidia-bstocks", issuer: "bStocks", symbol: "NVDAB" },
+    { id: "nvidia-xstock", issuer: "xStock", symbol: "NVDAX" },
+    { id: "nvidia-ondo-tokenized-stock", issuer: "Ondo", symbol: "NVDAON" },
+    { id: "nvidia-coinbase-tokenized-stock", issuer: "Coinbase", symbol: "NVDAC" },
+  ]},
+  { ticker: "AAPL", name: "Apple", tokens: [
+    { id: "apple-xstock", issuer: "xStock", symbol: "AAPLX" },
+    { id: "apple-bstocks-tokenized-stock", issuer: "bStocks", symbol: "AAPLB" },
+    { id: "apple-ondo-tokenized-stock", issuer: "Ondo", symbol: "AAPLON" },
+    { id: "apple-coinbase-tokenized-stock", issuer: "Coinbase", symbol: "AAPLC" },
+  ]},
+  { ticker: "TSLA", name: "Tesla", tokens: [
+    { id: "tesla-xstock", issuer: "xStock", symbol: "TSLAX" },
+    { id: "tesla-ondo-tokenized-stock", issuer: "Ondo", symbol: "TSLAON" },
+    { id: "tesla-bstocks-tokenized-stock", issuer: "bStocks", symbol: "TSLAB" },
+    { id: "tesla-coinbase-tokenized-stocks", issuer: "Coinbase", symbol: "TSLAC" },
+  ]},
+  { ticker: "MSFT", name: "Microsoft", tokens: [
+    { id: "microsoft-xstock", issuer: "xStock", symbol: "MSFTX" },
+    { id: "microsoft-ondo-tokenized-stock", issuer: "Ondo", symbol: "MSFTON" },
+    { id: "microsoft-bstocks-tokenized-stock", issuer: "bStocks", symbol: "MSFTB" },
+    { id: "microsoft-coinbase-tokenized-stock", issuer: "Coinbase", symbol: "MSFTC" },
+  ]},
+  { ticker: "GOOGL", name: "Alphabet", tokens: [
+    { id: "alphabet-bstocks-tokenized-stock", issuer: "bStocks", symbol: "GOOGLB" },
+    { id: "alphabet-xstock", issuer: "xStock", symbol: "GOOGLX" },
+    { id: "alphabet-class-a-ondo-tokenized-stock", issuer: "Ondo", symbol: "GOOGLON" },
+    { id: "alphabet-coinbase-tokenized-stock", issuer: "Coinbase", symbol: "GOOGLC" },
+  ]},
+  { ticker: "AMZN", name: "Amazon", tokens: [
+    { id: "amazon-xstock", issuer: "xStock", symbol: "AMZNX" },
+    { id: "amazon-ondo-tokenized-stock", issuer: "Ondo", symbol: "AMZNON" },
+    { id: "amazon-bstocks-tokenized-stock", issuer: "bStocks", symbol: "AMZNB" },
+    { id: "amazon-coinbase-tokenized-stock", issuer: "Coinbase", symbol: "AMZNC" },
+  ]},
+  { ticker: "META", name: "Meta Platforms", tokens: [
+    { id: "meta-platforms-ondo-tokenized-stock", issuer: "Ondo", symbol: "METAON" },
+    { id: "meta-xstock", issuer: "xStock", symbol: "METAX" },
+    { id: "meta-coinbase-tokenized-stock", issuer: "Coinbase", symbol: "METAC" },
+  ]},
+  { ticker: "SPY", name: "S&P 500 ETF", tokens: [
+    { id: "sp500-xstock", issuer: "xStock", symbol: "SPYX" },
+    { id: "spdr-s-p-500-etf-ondo-tokenized-etf", issuer: "Ondo", symbol: "SPYON" },
+    { id: "spy-bstocks-tokenized-stock", issuer: "bStocks", symbol: "SPYB" },
+  ]},
+  { ticker: "AMD", name: "Advanced Micro Devices", tokens: [
+    { id: "amd-xstock", issuer: "xStock", symbol: "AMDX" },
+    { id: "advanced-micro-devices-bstocks-tokenized-stock", issuer: "bStocks", symbol: "AMDB" },
+    { id: "amd-ondo-tokenized-stock", issuer: "Ondo", symbol: "AMDON" },
+    { id: "advanced-micro-devices-inc-coinbase-tokenized-stock", issuer: "Coinbase", symbol: "AMDC" },
+  ]},
+];
+
+const ALL_IDS = STOCKS.flatMap(s => s.tokens.map(t => t.id)).join(",");
+let live = {};
+let selected = "NVDA";
+
+function fmtMoney(n) {
+  if (n == null) return "-";
+  if (n >= 1e9) return "$" + (n / 1e9).toFixed(2) + "B";
+  if (n >= 1e6) return "$" + (n / 1e6).toFixed(1) + "M";
+  if (n >= 1e3) return "$" + (n / 1e3).toFixed(1) + "K";
+  return "$" + n.toFixed(2);
+}
+function fmtPrice(n) {
+  if (n == null) return "-";
+  return "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+function fmtChg(n) {
+  if (n == null) return "";
+  const sign = n >= 0 ? "+" : "";
+  return sign + n.toFixed(2) + "%";
+}
+
+function renderPicker() {
+  const el = document.getElementById("picker");
+  el.innerHTML = STOCKS.map(s =>
+    `<button class="chip${s.ticker === selected ? " active" : ""}" data-t="${s.ticker}">${s.ticker}</button>`
+  ).join("");
+  el.querySelectorAll(".chip").forEach(b => b.addEventListener("click", () => {
+    selected = b.dataset.t;
+    renderPicker();
+    renderContent();
+  }));
+}
+
+function renderContent() {
+  const stock = STOCKS.find(s => s.ticker === selected);
+  const rows = stock.tokens.map(t => ({ ...t, ...(live[t.id] || {}) }))
+    .filter(r => r.current_price != null);
+  const el = document.getElementById("content");
+  if (!rows.length) {
+    el.innerHTML = `<p class="status">No live prices for ${stock.ticker} right now. Try again in a moment.</p>`;
+    return;
+  }
+  const prices = rows.map(r => r.current_price);
+  const low = Math.min(...prices), high = Math.max(...prices);
+  const spreadUsd = high - low;
+  const spreadPct = (spreadUsd / low) * 100;
+  const cheapest = rows.find(r => r.current_price === low);
+  const mostLiquid = rows.reduce((a, b) => (b.total_volume || 0) > (a.total_volume || 0) ? b : a);
+
+  el.innerHTML = `
+    <div class="spread">
+      <div class="label">Spread on ${stock.ticker}</div>
+      <div class="value">${fmtMoney(spreadUsd)} (${spreadPct.toFixed(2)}%)</div>
+      <div class="detail">Between the cheapest (${cheapest.symbol}, ${fmtPrice(low)}) and the most expensive (${rows.find(r => r.current_price === high).symbol}, ${fmtPrice(high)}). ${rows.length} tokenized versions on Base.</div>
+    </div>
+    <div class="cards">
+      ${rows.map(r => `
+        <div class="card${r === cheapest ? " cheapest" : ""}">
+          <div class="top"><span class="issuer">${r.issuer} tokenized stock</span><span class="symbol">${r.symbol}</span></div>
+          <div><span class="price">${fmtPrice(r.current_price)}</span><span class="chg ${r.price_change_percentage_24h >= 0 ? "up" : "down"}">${fmtChg(r.price_change_percentage_24h)} (24h)</span></div>
+          <div class="stats"><span>Market cap <b>${fmtMoney(r.market_cap)}</b></span><span>24h volume <b>${fmtMoney(r.total_volume)}</b></span></div>
+          ${r === cheapest ? `<span class="badge cheap">Cheapest</span>` : ""}
+          ${r === mostLiquid ? `<span class="badge liquid">Most liquid</span>` : ""}
+        </div>`).join("")}
+    </div>
+    <div class="verdict">
+      <p>Cheapest ${stock.ticker} on Base right now: <b>${cheapest.symbol} at ${fmtPrice(cheapest.current_price)}</b></p>
+      <p>Most liquid: <b>${mostLiquid.symbol}, ${fmtMoney(mostLiquid.total_volume)} in 24h volume.</b></p>
+    </div>`;
+}
+
+async function load() {
+  renderPicker();
+  try {
+    const res = await fetch("https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=" + ALL_IDS + "&price_change_percentage=24h");
+    if (!res.ok) throw new Error("CoinGecko returned " + res.status);
+    const data = await res.json();
+    data.forEach(c => { live[c.id] = c; });
+    renderContent();
+  } catch (e) {
+    document.getElementById("content").innerHTML =
+      `<p class="status">Could not load live prices.<br><button onclick="location.reload()">Retry</button></p>`;
+  }
+}
+load();
+</script>
+</body>
+</html>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Same Stock - One stock. Three tokens. Three prices.</title>
+<title>Same Stock - One stock. Four tokens. Four prices.</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -17,12 +17,12 @@
   }
   header { margin-bottom: 18px; }
   h1 { font-size: 30px; font-weight: 800; letter-spacing: -0.5px; }
-  h1 .accent { color: #0052FF; }
+  h1 .accent { color: #105BFF; }
   .tagline { color: #8A919E; font-size: 15px; margin-top: 4px; }
   .sub { color: #B7BDC6; font-size: 14px; margin-top: 10px; }
   .picker { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 14px; }
   .chip {
-    background: #1A1E24;
+    background: #21232E;
     border: 1px solid #2C313A;
     color: #EAECEF;
     border-radius: 999px;
@@ -31,26 +31,26 @@
     font-weight: 600;
     cursor: pointer;
   }
-  .chip.active { background: #0052FF; border-color: #0052FF; color: #fff; }
+  .chip.active { background: #105BFF; border-color: #105BFF; color: #fff; }
   .spread {
-    background: #12161B;
+    background: #21232E;
     border: 1px solid #2C313A;
     border-radius: 12px;
     padding: 14px 16px;
     margin-bottom: 14px;
   }
   .spread .label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: #8A919E; }
-  .spread .value { font-size: 22px; font-weight: 800; margin-top: 2px; }
+  .spread .value { font-size: 22px; font-weight: 800; margin-top: 2px; color: #FE8500; }
   .spread .detail { font-size: 13px; color: #B7BDC6; margin-top: 2px; }
   .cards { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
   .card {
-    background: #12161B;
+    background: #21232E;
     border: 1px solid #2C313A;
     border-radius: 12px;
     padding: 14px 16px;
     position: relative;
   }
-  .card.cheapest { border-color: #16A34A; }
+  .card.cheapest { border-color: #FE8500; }
   .card .top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
   .card .issuer { font-size: 13px; color: #8A919E; }
   .card .symbol { font-size: 18px; font-weight: 800; }
@@ -70,10 +70,10 @@
     padding: 3px 8px;
     margin-top: 8px;
   }
-  .badge.cheap { background: #16A34A; color: #fff; }
-  .badge.liquid { background: #0052FF; color: #fff; }
+  .badge.cheap { background: #FE8500; color: #1A1A1A; }
+  .badge.liquid { background: #105BFF; color: #fff; }
   .verdict {
-    background: #12161B;
+    background: #21232E;
     border: 1px solid #2C313A;
     border-radius: 12px;
     padding: 14px 16px;
@@ -89,7 +89,7 @@
   footer { font-size: 12px; color: #8A919E; border-top: 1px solid #2C313A; padding-top: 12px; }
   .status { color: #8A919E; font-size: 13px; padding: 20px 0; text-align: center; }
   .status button {
-    background: #0052FF; color: #fff; border: none; border-radius: 8px;
+    background: #105BFF; color: #fff; border: none; border-radius: 8px;
     padding: 8px 16px; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 10px;
   }
 </style>
@@ -97,7 +97,7 @@
 <body>
 <header>
   <h1>Same <span class="accent">Stock</span></h1>
-  <p class="tagline">One stock. Three tokens. Three prices.</p>
+  <p class="tagline">One stock. Four tokens. Four prices.</p>
   <p class="sub">On Base, the same stock exists as several tokens from different issuers. Pick a stock and see every version side by side, live.</p>
 </header>
 
@@ -105,7 +105,7 @@
 <div id="content"><p class="status">Loading live prices from CoinGecko...</p></div>
 
 <section class="explainer">
-  <h2>Why does one stock have three prices?</h2>
+  <h2>Why does one stock have four prices?</h2>
   <p>A tokenized stock is a token that tracks the price of a real share. On Base, several companies issue their own version of the same stock: xStocks, bStocks, Ondo, Coinbase, and others. Each version is a separate token, with its own buyers, sellers, and liquidity.</p>
   <p>Because each token trades on its own, the prices drift apart by a little. The gap is usually small, a fraction of a percent, but it is real. The cheapest token is not always the most liquid one, so check both before you decide which version to use.</p>
 </section>
